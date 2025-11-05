@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz | Ingeniería Agroindustrial</title>
+   <link rel="stylesheet" href="style.css" />
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+  />
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #f5f5f5, #eaf8e6);
+      color: #333;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 30px;
+    }
+
+    h1 {
+      color: #2e7d32;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .question {
+      background: #fff;
+      border-radius: 12px;
+      padding: 20px;
+      margin: 15px 0;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 650px;
+    }
+
+    .question h3 {
+      margin-bottom: 10px;
+      color: #1b5e20;
+    }
+
+    .options label {
+      display: block;
+      background: #f9f9f9;
+      margin: 5px 0;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .options label:hover {
+      background: #e0f2f1;
+    }
+
+    button {
+      background-color: #2e7d32;
+      color: white;
+      border: none;
+      padding: 12px 25px;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 20px;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background-color: #1b5e20;
+      transform: scale(1.03);
+    }
+
+    /* === MODAL === */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 10;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-content {
+      background: #fff;
+      border-radius: 12px;
+      padding: 30px;
+      max-width: 500px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      animation: fadeIn 0.3s ease;
+    }
+
+    .modal-content h2 {
+      color: #2e7d32;
+    }
+
+    .modal-content p {
+      font-size: 18px;
+      margin: 10px 0;
+    }
+
+    .close-btn {
+      background-color: #d32f2f;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 6px;
+      border: none;
+      margin-top: 15px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .close-btn:hover {
+      background-color: #b71c1c;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0; transform: scale(0.95);}
+      to {opacity: 1; transform: scale(1);}
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+  <div class="logo">
+    <img src="./img/IA.png" alt="Logo Ingeniería Agroindustrial" />
+  </div>
+
+  <!-- Botón hamburguesa -->
+  <div id="menuToggle" class="menu-toggle">
+    <i class="fas fa-bars"></i>
+  </div>
+
+  <!-- Menú de navegación -->
+  <nav id="navMenu">
+    <a href="index.html">Inicio</a>
+    <a href="index.html#eventos">Eventos</a>
+    <a href="index.html#campus">Campus</a>
+    <a href="index.html#proyectos">Proyectos</a>
+    <a href="index.html#contacto">Contacto</a>
+  </nav>
+</header>
+
+  <h1>🌾 ¿Tienes madera para ser Ingeniero Agroindustrial?</h1>
+
+  <form id="quizForm">
+    <div id="quiz"></div>
+    <button type="button" onclick="calcularResultado()">Enviar Respuestas</button>
+  </form>
+
+  <!-- Modal de Resultado -->
+  <div id="resultadoModal" class="modal">
+    <div class="modal-content">
+      <h2>Resultado del Quiz</h2>
+      <p id="resultadoTexto"></p>
+      <button class="close-btn" onclick="cerrarModal()">Cerrar</button>
+    </div>
+  </div>
+
+  <script>
+    const preguntas = [
+      { texto: "¿Cuántos semestres dura la carrera de Ingeniería Agroindustrial?",
+        opciones: ["8", "9", "10", "11"], correcta: 2 },
+      { texto: "¿Cuál es el principal objetivo de la Ingeniería Agroindustrial?",
+        opciones: [
+          "Producir materias primas agrícolas",
+          "Transformar productos del campo en alimentos y bienes con valor agregado",
+          "Administrar fincas",
+          "Realizar estudios de suelos"
+        ], correcta: 1 },
+      { texto: "¿Qué tipo de productos se pueden desarrollar en una planta agroindustrial?",
+        opciones: ["Computadores", "Alimentos procesados, bebidas, cosméticos naturales", "Ropa", "Plásticos"],
+        correcta: 1 },
+      { texto: "¿Cuál es uno de los cultivos más representativos de Norte de Santander?",
+        opciones: ["Café", "Cacao", "Arroz", "Cebolla"],
+        correcta: 1 },
+      { texto: "¿Qué busca la agroindustria al transformar los productos agrícolas?",
+        opciones: ["Darles mayor valor, duración y calidad", "Quitarles su sabor natural", "Disminuir la producción", "Exportar sin control"],
+        correcta: 0 },
+      { texto: "¿En qué áreas puede trabajar un ingeniero agroindustrial?",
+        opciones: ["Sólo en el campo", "En plantas de producción, control de calidad, investigación y desarrollo", "En oficinas jurídicas", "En minería"],
+        correcta: 1 },
+      { texto: "¿Qué tipo de prácticas realizan los estudiantes de Ingeniería Agroindustrial?",
+        opciones: ["Sólo teóricas", "Prácticas productivas en plantas, laboratorios y empresas del sector", "Sólo en aula", "En el extranjero únicamente"],
+        correcta: 1 },
+      { texto: "¿Qué productos pueden elaborarse en una línea de panadería agroindustrial?",
+        opciones: ["Salsas y bebidas", "Panes, galletas y productos de repostería", "Harinas crudas", "Frutas secas"],
+        correcta: 1 },
+      { texto: "¿Por qué la ingeniería agroindustrial es importante para el desarrollo regional?",
+        opciones: ["Porque impulsa la economía rural y la sostenibilidad", "Porque elimina empleos", "Porque solo trabaja en ciudades", "Porque depende de otros países"],
+        correcta: 0 },
+      { texto: "¿Qué habilidades desarrolla un estudiante de Ingeniería Agroindustrial?",
+        opciones: ["Sólo matemáticas", "Innovación, liderazgo, trabajo en equipo y pensamiento sostenible", "Sólo dibujo técnico", "Escritura"],
+        correcta: 1 }
+    ];
+
+    const quizDiv = document.getElementById("quiz");
+    preguntas.forEach((p, i) => {
+      const div = document.createElement("div");
+      div.classList.add("question");
+      div.innerHTML = `<h3>${i+1}. ${p.texto}</h3>`;
+      const opcionesHTML = p.opciones.map((op, j) => `
+        <label>
+          <input type="radio" name="pregunta${i}" value="${j}"> ${op}
+        </label>
+      `).join("");
+      div.innerHTML += `<div class="options">${opcionesHTML}</div>`;
+      quizDiv.appendChild(div);
+    });
+
+    function calcularResultado() {
+      let puntaje = 0;
+      preguntas.forEach((p, i) => {
+        const seleccion = document.querySelector(`input[name="pregunta${i}"]:checked`);
+        if (seleccion && parseInt(seleccion.value) === p.correcta) {
+          puntaje++;
+        }
+      });
+
+      let mensaje = "";
+      if (puntaje === 10) {
+        mensaje = "🌟 ¡Excelente! Vas a ser un gran Ingeniero Agroindustrial. 🌾💪";
+      } else if (puntaje >= 7) {
+        mensaje = "🥇 ¡Muy bien! Tienes madera, sólo hay que transformarte un poco más. ⚙️";
+      } else if (puntaje >= 4) {
+        mensaje = "🌱 Vas por buen camino, pero aún puedes conocer más sobre la agroindustria.";
+      } else {
+        mensaje = "🍃 ¡Tranquilo! Todo gran ingeniero empieza aprendiendo desde cero. ¡Sigue explorando!";
+      }
+
+      // Mostrar modal
+      document.getElementById("resultadoTexto").innerHTML = `<strong>Puntaje: ${puntaje}/10</strong><br>${mensaje}`;
+      document.getElementById("resultadoModal").style.display = "flex";
+    }
+
+    function cerrarModal() {
+      document.getElementById("resultadoModal").style.display = "none";
+    }
+
+    // Cerrar modal si hacen clic fuera del cuadro
+    window.onclick = function(event) {
+      const modal = document.getElementById("resultadoModal");
+      if (event.target === modal) {
+        modal.style.display = "none";
+      }
+    };
+  </script>
+  <script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const menuToggle = document.getElementById("menuToggle");
+    const navMenu = document.getElementById("navMenu");
+
+    if (!menuToggle || !navMenu) {
+      console.error("No se encontró el menú o el botón hamburguesa.");
+      return;
+    }
+
+    // Abrir/cerrar menú
+    menuToggle.addEventListener("click", () => {
+      console.log("click hamburguesa");
+      navMenu.classList.toggle("active");
+    });
+
+    // Cerrar menú al hacer clic en un enlace
+    const navLinks = navMenu.querySelectorAll("a");
+    navLinks.forEach(link => {
+      link.addEventListener("click", () => {
+        navMenu.classList.remove("active");
+      });
+    });
+  });
+</script>
+
+</body>
+</html>
